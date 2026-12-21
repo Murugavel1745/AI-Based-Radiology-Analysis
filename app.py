@@ -1,16 +1,17 @@
+```python
+from pathlib import Path
 
 import streamlit as st
 import numpy as np
 import joblib
 
-from skimage.feature import hog
 from PIL import Image
-from pathlib import Path
+from skimage.feature import hog
 
 
-# --------------------------------
-# PAGE CONFIGURATION
-# --------------------------------
+# ==========================================
+# 1. PAGE CONFIGURATION
+# ==========================================
 
 st.set_page_config(
     page_title="Radiology AI Dashboard",
@@ -18,50 +19,67 @@ st.set_page_config(
     layout="wide"
 )
 
+ROOT = Path(__file__).resolve().parent
 
-# --------------------------------
-# LOAD CSS
-# --------------------------------
+
+# ==========================================
+# 2. LOAD CSS
+# ==========================================
 
 def load_css(file_name):
-    css_path = Path(__file__).parent / file_name
+    css_path = ROOT / file_name
 
     if css_path.exists():
         st.markdown(
-            f"<style>{css_path.read_text()}</style>",
+            f"<style>{css_path.read_text(encoding='utf-8')}</style>",
             unsafe_allow_html=True
         )
+
 
 load_css("style.css")
 
 
-# --------------------------------
-# LOAD TRAINED MODELS
-# --------------------------------
+# ==========================================
+# 3. LOAD TRAINED MODELS
+# ==========================================
 
 @st.cache_resource
 def load_models():
-    model_dir = Path(__file__).parent
 
-    models = {
-        "SVM": joblib.load(model_dir / "svm_model.pkl"),
-        "Logistic Regression": joblib.load(
-            model_dir / "logistic_model.pkl"
-        ),
-        "Random Forest": joblib.load(
-            model_dir / "random_forest_model.pkl"
-        )
+    model_files = {
+        "SVM": "svm_model.pkl",
+        "Logistic Regression": "logistic_model.pkl",
+        "Random Forest": "random_forest_model.pkl"
     }
+
+    models = {}
+
+    for model_name, filename in model_files.items():
+
+        model_path = ROOT / filename
+
+        if not model_path.exists():
+            raise FileNotFoundError(
+                f"Missing model file: {filename}"
+            )
+
+        models[model_name] = joblib.load(model_path)
 
     return models
 
 
-models = load_models()
+try:
+    models = load_models()
+
+except Exception as error:
+    st.error("Unable to load trained models.")
+    st.exception(error)
+    st.stop()
 
 
-# --------------------------------
-# DASHBOARD TITLE
-# --------------------------------
+# ==========================================
+# 4. DASHBOARD HEADER
+# ==========================================
 
 st.title("🫁 AI-Based Radiology Analysis")
 
@@ -73,9 +91,9 @@ st.write(
 st.divider()
 
 
-# --------------------------------
-# SIDEBAR
-# --------------------------------
+# ==========================================
+# 5. SIDEBAR
+# ==========================================
 
 st.sidebar.title("Project Information")
 
@@ -85,13 +103,13 @@ st.sidebar.write("Feature Extraction: HOG")
 
 selected_model = st.sidebar.selectbox(
     "Select Machine Learning Model",
-    ["SVM", "Logistic Regression", "Random Forest"]
+    list(models.keys())
 )
 
 
-# --------------------------------
-# MODEL COMPARISON
-# --------------------------------
+# ==========================================
+# 6. MODEL PERFORMANCE
+# ==========================================
 
 st.subheader("Model Performance Comparison")
 
@@ -104,9 +122,9 @@ col3.metric("Random Forest", "72.92%")
 st.divider()
 
 
-# --------------------------------
-# IMAGE UPLOAD
-# --------------------------------
+# ==========================================
+# 7. IMAGE UPLOAD
+# ==========================================
 
 st.subheader("Upload Chest X-ray Image")
 
@@ -116,11 +134,16 @@ uploaded_file = st.file_uploader(
 )
 
 
+# ==========================================
+# 8. IMAGE PROCESSING
+# ==========================================
+
 if uploaded_file is not None:
 
     try:
-        # Read image using Pillow (no OpenCV required)
-        original_image = Image.open(uploaded_file)
+
+        # Open image using Pillow
+        original_image = Image.open(uploaded_file).convert("RGB")
 
         # Display uploaded image
         col1, col2 = st.columns(2)
@@ -132,55 +155,96 @@ if uploaded_file is not None:
                 use_container_width=True
             )
 
-        # --------------------------------
-        # IMAGE PREPROCESSING
-        # --------------------------------
-
+        # Convert image to grayscale
         grayscale_image = original_image.convert("L")
 
+        # Resize image
         resized_image = grayscale_image.resize(
             (128, 128),
             Image.Resampling.LANCZOS
         )
 
-        image_array = np.array(resized_image)
+        # Convert image into NumPy array
+        image_array = np.array(
+            resized_image,
+            dtype=np.uint8
+        )
 
-        # --------------------------------
-        # HOG FEATURE EXTRACTION
-        # --------------------------------
+        # ==================================
+        # 9. HOG FEATURE EXTRACTION
+        # ==================================
 
         features = hog(
             image_array,
             orientations=9,
             pixels_per_cell=(16, 16),
-            cells_per_block=(2, 2)
+            cells_per_block=(2, 2),
+            block_norm="L2-Hys"
         )
 
         features = features.reshape(1, -1)
 
-        # --------------------------------
-        # MODEL PREDICTION
-        # --------------------------------
+        st.success("Image uploaded and processed successfully!")
 
-        if st.button("Analyze X-ray Image"):
+        # ==================================
+        # 10. MODEL PREDICTION
+        # ==================================
+
+        if st.button("Analyze X-ray Image", type="primary"):
 
             model = models[selected_model]
 
+            # Check feature compatibility
+            expected_features = getattr(
+                model,
+                "n_features_in_",
+                None
+            )
+
+            if (
+                expected_features is not None
+                and features.shape[1] != expected_features
+            ):
+                st.error(
+                    f"Feature mismatch! Model expects "
+                    f"{expected_features} features, but "
+                    f"received {features.shape[1]}."
+                )
+
+                st.stop()
+
+            # Generate prediction
             prediction = model.predict(features)[0]
 
-            label_mapping = {
-                0: "NORMAL",
-                1: "PNEUMONIA"
-            }
+            # Handle numeric or text labels
+            if isinstance(prediction, (int, np.integer)):
+                label_mapping = {
+                    0: "NORMAL",
+                    1: "PNEUMONIA"
+                }
 
-            result = label_mapping[int(prediction)]
+                result = label_mapping.get(
+                    int(prediction),
+                    str(prediction)
+                )
 
+            else:
+                result = str(prediction).strip().upper()
+
+            # Display result
             st.subheader("Experimental Model Output")
 
             if result == "NORMAL":
+
                 st.success("Model Output: NORMAL")
-            else:
+
+            elif result == "PNEUMONIA":
+
                 st.warning("Model Output: PNEUMONIA")
+
+            else:
+
+                st.info(f"Model Output: {result}")
 
             st.write("Selected Model:", selected_model)
 
@@ -191,12 +255,15 @@ if uploaded_file is not None:
             )
 
     except Exception as error:
-        st.error(f"Image processing error: {error}")
+
+        st.error("An error occurred during image processing or prediction.")
+
+        st.exception(error)
 
 
-# --------------------------------
-# FOOTER
-# --------------------------------
+# ==========================================
+# 11. FOOTER
+# ==========================================
 
 st.divider()
 
@@ -204,3 +271,4 @@ st.caption(
     "AI-Based Radiology and Medical Imaging Analysis | "
     "Educational Project"
 )
+```
