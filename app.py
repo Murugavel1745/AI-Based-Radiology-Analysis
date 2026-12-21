@@ -1,21 +1,16 @@
+
 import streamlit as st
 import numpy as np
-import cv2
 import joblib
 
 from skimage.feature import hog
 from PIL import Image
-from io import BytesIO
-
 from pathlib import Path
-import streamlit as st
 
-def load_css(file_name: str):
-    css = Path(__file__).parent / file_name
-    st.markdown(f"<style>{css.read_text()}</style>", unsafe_allow_html=True)
 
-load_css("style.css")
-
+# --------------------------------
+# PAGE CONFIGURATION
+# --------------------------------
 
 st.set_page_config(
     page_title="Radiology AI Dashboard",
@@ -23,26 +18,52 @@ st.set_page_config(
     layout="wide"
 )
 
+
+# --------------------------------
+# LOAD CSS
+# --------------------------------
+
+def load_css(file_name):
+    css_path = Path(__file__).parent / file_name
+
+    if css_path.exists():
+        st.markdown(
+            f"<style>{css_path.read_text()}</style>",
+            unsafe_allow_html=True
+        )
+
+load_css("style.css")
+
+
 # --------------------------------
 # LOAD TRAINED MODELS
 # --------------------------------
 
 @st.cache_resource
 def load_models():
+    model_dir = Path(__file__).parent
+
     models = {
-        "SVM": joblib.load("svm_model.pkl"),
-        "Logistic Regression": joblib.load("logistic_model.pkl"),
-        "Random Forest": joblib.load("random_forest_model.pkl")
+        "SVM": joblib.load(model_dir / "svm_model.pkl"),
+        "Logistic Regression": joblib.load(
+            model_dir / "logistic_model.pkl"
+        ),
+        "Random Forest": joblib.load(
+            model_dir / "random_forest_model.pkl"
+        )
     }
+
     return models
 
+
 models = load_models()
+
 
 # --------------------------------
 # DASHBOARD TITLE
 # --------------------------------
 
-st.title(" 🫁  AI-Based Radiology Analysis")
+st.title("🫁 AI-Based Radiology Analysis")
 
 st.write(
     "Educational Machine Learning Prototype "
@@ -50,6 +71,7 @@ st.write(
 )
 
 st.divider()
+
 
 # --------------------------------
 # SIDEBAR
@@ -66,9 +88,10 @@ selected_model = st.sidebar.selectbox(
     ["SVM", "Logistic Regression", "Random Forest"]
 )
 
-# ---------------------------------
+
+# --------------------------------
 # MODEL COMPARISON
-# ---------------------------------
+# --------------------------------
 
 st.subheader("Model Performance Comparison")
 
@@ -78,13 +101,12 @@ col1.metric("SVM Accuracy", "76.76%")
 col2.metric("Logistic Regression", "75.64%")
 col3.metric("Random Forest", "72.92%")
 
-st.markdown('<div style="height: 16px;"></div>', unsafe_allow_html=True)
 st.divider()
-st.markdown('<div style="height: 16px;"></div>', unsafe_allow_html=True)
 
-# ---------------------------------
+
+# --------------------------------
 # IMAGE UPLOAD
-# ---------------------------------
+# --------------------------------
 
 st.subheader("Upload Chest X-ray Image")
 
@@ -93,28 +115,19 @@ uploaded_file = st.file_uploader(
     type=["jpg", "jpeg", "png"]
 )
 
+
 if uploaded_file is not None:
 
-    image_bytes = np.frombuffer(
-        uploaded_file.getvalue(),
-        np.uint8
-    )
+    try:
+        # Read image using Pillow (no OpenCV required)
+        original_image = Image.open(uploaded_file)
 
-    image = cv2.imdecode(
-        image_bytes,
-        cv2.IMREAD_GRAYSCALE
-    )
-
-    if image is None:
-        st.error("Unable to read the uploaded image.")
-
-    else:
-
+        # Display uploaded image
         col1, col2 = st.columns(2)
 
         with col1:
             st.image(
-                Image.open(BytesIO(uploaded_file.getvalue())),
+                original_image,
                 caption="Uploaded Chest X-ray",
                 use_container_width=True
             )
@@ -123,17 +136,21 @@ if uploaded_file is not None:
         # IMAGE PREPROCESSING
         # --------------------------------
 
-        resized_image = cv2.resize(
-            image,
-            (128, 128)
+        grayscale_image = original_image.convert("L")
+
+        resized_image = grayscale_image.resize(
+            (128, 128),
+            Image.Resampling.LANCZOS
         )
+
+        image_array = np.array(resized_image)
 
         # --------------------------------
         # HOG FEATURE EXTRACTION
         # --------------------------------
 
         features = hog(
-            resized_image,
+            image_array,
             orientations=9,
             pixels_per_cell=(16, 16),
             cells_per_block=(2, 2)
@@ -172,6 +189,10 @@ if uploaded_file is not None:
                 "not a medical diagnosis. Do not use it "
                 "for clinical decisions."
             )
+
+    except Exception as error:
+        st.error(f"Image processing error: {error}")
+
 
 # --------------------------------
 # FOOTER
