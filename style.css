@@ -1,0 +1,242 @@
+/* ==========================================================
+   AI-Based Radiology Analysis: "Midnight Scan" dark theme
+   A dark reading-room look so the X-ray blends in like a
+   real diagnostic monitor. One accent: cyan.
+   ========================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap');
+
+:root {
+  --bg:      #0E141B;   /* page */
+  --panel:   #172029;   /* raised surfaces */
+  --side:    #0A0F14;   /* sidebar */
+  --text:    #E4EAEE;
+  --muted:   #8FA1AD;
+  --rule:    #25323D;
+  --accent:  #4FB3D9;
+  --accent-d:#2E8DB3;
+}
+
+/* ---------- Base ---------- */
+html, body, [data-testid="stAppViewContainer"], [data-testid="stMain"] {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Instrument Sans', system-ui, sans-serif;
+}
+[data-testid="stHeader"] { background: transparent; }
+[data-testid="stHeader"] * { color: var(--muted); }
+[data-testid="stMainBlockContainer"], .block-container {
+  max-width: 1040px;
+  padding-top: 3.5rem;
+  padding-bottom: 5rem;
+}
+
+/* ---------- Type ---------- */
+h1, h2, h3 {
+  font-family: 'Newsreader', Georgia, serif !important;
+  color: #FFFFFF;
+  letter-spacing: -0.01em;
+}
+h1 { font-weight: 600 !important; font-size: 2.7rem !important; line-height: 1.1; }
+h2 { font-weight: 500 !important; font-size: 1.7rem !important; margin-top: 1.5rem; }
+h3 { font-weight: 500 !important; font-size: 1.3rem !important; }
+p, label, li, span { line-height: 1.6; }
+[data-testid="stMain"] p, [data-testid="stMain"] label { color: var(--text); }
+[data-testid="stCaptionContainer"], .stCaption { color: var(--muted); font-size: 1rem; }
+
+hr { border: 0; border-top: 1px solid var(--rule); margin: 2.2rem 0; }
+
+/* ---------- Sidebar ---------- */
+[data-testid="stSidebar"] {
+  background: var(--side);
+  border-right: 1px solid var(--rule);
+}
+[data-testid="stSidebar"] p,
+[data-testid="stSidebar"] label,
+[data-testid="stSidebar"] span { color: #C9D4DA; }
+[data-testid="stSidebar"] h1,
+[data-testid="stSidebar"] h2,
+[data-testid="stSidebar"] h3 {
+  color: #FFFFFF;
+  font-size: 1.45rem !important;
+  padding-bottom: .6rem;
+  border-bottom: 1px solid var(--rule);
+}
+[data-testid="stSidebar"] p { font-size: .95rem; margin-bottom: .35rem; }
+
+/* ---------- Dropdown (selectbox): fixed readable text ---------- */
+[data-baseweb="select"] > div {
+  background: var(--panel) !important;
+  border: 1px solid var(--rule) !important;
+  border-radius: 4px;
+  color: var(--text) !important;
+}
+[data-baseweb="select"] > div:hover,
+[data-baseweb="select"] > div:focus-within { border-color: var(--accent) !important; }
+[data-baseweb="select"] div,
+[data-baseweb="select"] span,
+[data-baseweb="select"] input {
+  color: var(--text) !important;
+  -webkit-text-fill-color: var(--text) !important;
+}
+[data-baseweb="select"] svg { fill: var(--muted) !important; }
+
+/* Dropdown list that opens below */
+[data-baseweb="popover"] [data-baseweb="menu"],
+[data-baseweb="popover"] ul {
+  background: var(--panel) !important;
+  border: 1px solid var(--rule);
+}
+[data-baseweb="popover"] li { color: var(--text) !important; background: transparent !important; }
+[data-baseweb="popover"] li:hover,
+[data-baseweb="popover"] li[aria-selected="true"] {
+  background: #1F2C37 !important;
+  color: var(--accent) !important;
+}
+
+/* ---------- Metrics: results table with accent rule ---------- */
+[data-testid="stMetric"] {
+  background: transparent;
+  border: 0;
+  border-left: 3px solid var(--accent);
+  border-radius: 0;
+  padding: .2rem 0 .2rem 1rem;
+}
+[data-testid="stMetricLabel"] p {
+  color: var(--muted) !important;
+  font-size: .95rem;
+  font-weight: 500;
+}
+[data-testid="stMetricValue"] {
+  font-family: 'Newsreader', Georgia, serif;
+  font-weight: 500;
+  font-size: 2.6rem;
+  color: #FFFFFF;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* ---------- File uploader ---------- */
+[data-testid="stFileUploaderDropzone"] {
+  background: var(--panel);
+  border: 1.5px dashed #34444F;
+  border-radius: 6px;
+  padding: 1.1rem 1.25rem;
+  transition: border-color .15s, background .15s;
+}
+[data-testid="stFileUploaderDropzone"]:hover {
+  border-color: var(--accent);
+  background: #1A2530;
+}
+[data-testid="stFileUploaderDropzone"] span,
+[data-testid="stFileUploaderDropzone"] small,
+[data-testid="stFileUploaderDropzone"] div { color: var(--muted); }
+[data-testid="stFileUploader"] button {
+  border-radius: 4px;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  background: transparent;
+  font-weight: 500;
+}
+[data-testid="stFileUploader"] button:hover {
+  background: var(--accent);
+  color: #0A0F14;
+}
+/* Uploaded file chip */
+[data-testid="stFileUploaderFile"],
+[data-testid="stFileUploaderFile"] * { color: var(--text); }
+[data-testid="stFileUploaderFileName"] { color: var(--text) !important; }
+
+/* ---------- X-ray image ---------- */
+[data-testid="stImage"] {
+  background: #05090D;
+  padding: 1rem;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  display: inline-block;
+}
+[data-testid="stImage"] img { border-radius: 2px; }
+[data-testid="stImageCaption"], [data-testid="stImage"] figcaption { color: var(--muted); }
+
+/* ---------- Buttons ---------- */
+.stButton > button {
+  background: var(--accent);
+  color: #08121A;
+  border: 0;
+  border-radius: 4px;
+  padding: .6rem 1.4rem;
+  font-weight: 600;
+  letter-spacing: .01em;
+  transition: background .15s;
+}
+.stButton > button:hover { background: #75C6E6; color: #08121A; }
+
+/* ---------- Model output (st.success / st.error / st.warning / st.info) ---------- */
+[data-testid="stAlert"] {
+  background: var(--panel) !important;
+  border: 1px solid var(--rule);
+  border-left: 8px solid var(--accent);
+  border-radius: 6px;
+  box-shadow: none;
+  padding: 1rem 1.2rem;
+}
+/* remove Streamlit's own pale inner background */
+[data-testid="stAlert"] > div,
+[data-testid="stAlert"] [data-baseweb="notification"],
+[data-testid="stAlert"] [role="alert"],
+[data-testid="stAlert"] [data-testid^="stAlertContent"] {
+  background: transparent !important;
+}
+[data-testid="stAlert"] * { color: #FFFFFF !important; }
+[data-testid="stAlert"] p {
+  font-size: 2rem !important;
+  font-weight: 700 !important;
+  line-height: 1.3;
+  letter-spacing: .01em;
+  margin: 0;
+}
+
+/* Normal result: green */
+[data-testid="stAlert"]:has([data-testid="stAlertContentSuccess"]) {
+  background: #10261E !important;
+  border-color: #1E4D3B;
+  border-left-color: #3DDC97;
+}
+[data-testid="stAlert"]:has([data-testid="stAlertContentSuccess"]) * { color: #7CF0BD !important; }
+
+/* Pneumonia / error: red */
+[data-testid="stAlert"]:has([data-testid="stAlertContentError"]) {
+  background: #2B1416 !important;
+  border-color: #5A2328;
+  border-left-color: #FF6B6B;
+}
+[data-testid="stAlert"]:has([data-testid="stAlertContentError"]) * { color: #FF9C9C !important; }
+
+/* Warning: amber */
+[data-testid="stAlert"]:has([data-testid="stAlertContentWarning"]) {
+  background: #2A2310 !important;
+  border-color: #5A4A1C;
+  border-left-color: #F5B942;
+}
+[data-testid="stAlert"]:has([data-testid="stAlertContentWarning"]) * { color: #FFD27A !important; }
+
+/* ---------- Spinner, tables, text inputs ---------- */
+[data-testid="stSpinner"] * { color: var(--muted) !important; }
+[data-testid="stTable"], [data-testid="stDataFrame"] { color: var(--text); }
+input, textarea {
+  background: var(--panel) !important;
+  color: var(--text) !important;
+  border-color: var(--rule) !important;
+}
+
+/* ---------- Accessibility ---------- */
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* ---------- Small screens ---------- */
+@media (max-width: 640px) {
+  h1 { font-size: 2rem !important; }
+  [data-testid="stMetricValue"] { font-size: 2rem; }
+}
+
+/* ---------- Hide Streamlit chrome ---------- */
+#MainMenu, footer { visibility: hidden; }
