@@ -270,4 +270,3 @@ st.caption(
     "AI-Based Radiology and Medical Imaging Analysis | "
     "Educational Project"
 )
-```
